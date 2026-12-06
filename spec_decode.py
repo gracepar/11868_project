@@ -15,7 +15,7 @@ CACHE_STRATEGIES = ("compact", "masked")
 def check_draft(draft):
     missing = [name for name in DRAFT_ATTRIBUTES if getattr(draft, name, None) is None]
     if missing:
-        raise RuntimeError(f"Draft model lacks {missing}; check the checkpoint's dflash.py")
+        raise RuntimeError(f"Draft model lacks {missing}; inspect the checkpoint's dflash.py before proceeding")
 
 
 def extract_context_feature(hidden_states, layer_ids, count=None):
@@ -53,7 +53,6 @@ def truncate(tokens, limit, stop_ids):
 
 
 def _draft_mask(valid, verify_size, attn_implementation, dtype):
-    # Allow block tokens to attend to valid context and each other.
     batch = valid.shape[0]
     keys = torch.cat([valid, torch.ones((batch, verify_size), dtype=torch.bool, device=valid.device)], dim=1)
     mask = keys[:, None, None, :].expand(batch, 1, verify_size, keys.shape[1]).contiguous()
@@ -65,16 +64,22 @@ def _draft_mask(valid, verify_size, attn_implementation, dtype):
     return mask
 
 
-def compact(cache, start, lengths, keep):
-    """Move each accepted prefix from start to lengths[b], then crop to the longest sequence. Return new lengths and slots copied per layer."""
+def compact(cache, start, lengths, keep, offsets=None):
+    """Move kept slots to lengths[b], then crop to the longest sequence.
+    Offsets select tree-path slots for EAGLE-3; None keeps a prefix.
+    Return new lengths and slots copied per layer."""
     rows, source, destination = [], [], []
     for b, (length, count) in enumerate(zip(lengths, keep)):
         if length > start or count < 0:
             raise ValueError("compact: lengths must not exceed start and keep must be nonnegative")
-        if count and length < start:
-            rows.extend([b] * count)
-            source.extend(range(start, start + count))
-            destination.extend(range(length, length + count))
+        kept = range(count) if offsets is None else offsets[b][:count]
+        if len(kept) != count:
+            raise ValueError("compact: offsets must list at least keep[b] slots per sequence")
+        for j, offset in enumerate(kept):
+            if start + offset != length + j:
+                rows.append(b)
+                source.append(start + offset)
+                destination.append(length + j)
     new_lengths = [length + count for length, count in zip(lengths, keep)]
     if rows and cache.layers:  # The test stub may have an empty cache.
         device = cache.layers[0].keys.device
@@ -95,7 +100,6 @@ def slot_bytes(cache):
 
 
 def new_stats(batch, k, cache_strategy):
-    # Slot counters sum across the batch; *_slot_steps also sum across decode steps.
     return {
         "batch_size": batch, "k": k, "cache_strategy": cache_strategy,
         "steps": 0,
@@ -106,7 +110,7 @@ def new_stats(batch, k, cache_strategy):
         "prefill_gpu_wait_s": 0.0,
         "draft_gpu_wait_s": 0.0,
         "verify_gpu_wait_s": 0.0,
-        "prefill_slots": 0,
+        "prefill_slots": 0,  # Prefill tokens include padding.
         "draft_pending_slot_steps": 0,  # Pending hidden-state slots summed over steps.
         "target_compaction_s": 0.0,
         "draft_compaction_s": 0.0,
@@ -129,7 +133,6 @@ def new_stats(batch, k, cache_strategy):
 
 
 class _Clock:
-    # Synchronize CUDA before recording phase times.
 
     def __init__(self, device):
         self.device = device if torch.device(device).type == "cuda" else None
@@ -173,6 +176,7 @@ def generate(target, draft, prompts, max_new_tokens, stop_ids, k, pad_id, cache_
     clock = _Clock(device)
     stats = new_stats(batch, k, cache_strategy)
 
+    # lengths[b] tracks valid slots and the next RoPE position; valid marks occupied slots.
     lengths = [len(prompt) for prompt in prompts]
     width = max(lengths)
     lengths_t = torch.tensor(lengths, dtype=torch.long, device=device)
@@ -192,7 +196,7 @@ def generate(target, draft, prompts, max_new_tokens, stop_ids, k, pad_id, cache_
     # Use each prompt’s last non-padding token for its first prediction.
     anchor = target.lm_head(output.last_hidden_state[rows, lengths_t - 1]).argmax(dim=-1)
     if k > 0:
-        # Save target hidden states for the next draft call.
+        # Save pending target hidden states for the next draft call.
         pending_hidden = extract_context_feature(output.hidden_states, draft.target_layer_ids)
         pending_positions = slots[None, :].expand(batch, width)
         pending_counts = list(lengths)
@@ -232,7 +236,6 @@ def generate(target, draft, prompts, max_new_tokens, stop_ids, k, pad_id, cache_
                                  attention_mask=_draft_mask(context_valid, verify_size, draft.config._attn_implementation,
                                                             noise_embedding.dtype),
                                  is_causal=False)
-            # Project draft hidden states to token IDs.
             block[:, 1:] = target.lm_head(draft_hidden[:, -k:, :]).argmax(dim=-1)
             middle = clock()
             stats["draft_s"] += middle - start
@@ -241,7 +244,7 @@ def generate(target, draft, prompts, max_new_tokens, stop_ids, k, pad_id, cache_
             stats["draft_peak_slots"] = max(stats["draft_peak_slots"], batch * (draft_width + pending + verify_size))
             if not stats["draft_slot_bytes"]:
                 stats["draft_slot_bytes"] = slot_bytes(cache_draft)
-            # Discard the draft block from the draft cache, retaining only context.
+            # Discard the draft block, retaining only context.
             if compacting:
                 draft_lengths, moved = compact(cache_draft, draft_width, draft_lengths, pending_counts)
                 draft_width = max(draft_lengths)
@@ -256,7 +259,6 @@ def generate(target, draft, prompts, max_new_tokens, stop_ids, k, pad_id, cache_
 
         start = clock()
         attention = torch.cat([valid.long(), torch.ones((batch, verify_size), dtype=torch.long, device=device)], dim=1)
-        # Verify the full block in one target forward.
         output = target(input_ids=block, attention_mask=attention, position_ids=block_positions,
                         cache_position=torch.arange(width, width + verify_size, device=device),
                         past_key_values=cache_target, use_cache=True, output_hidden_states=k > 0)

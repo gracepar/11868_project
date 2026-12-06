@@ -56,7 +56,6 @@ def _number(value):
 
 
 def pivot(settings, metric):
-    # target_only rows use the generate column.
     table = {}
     for row in settings:
         cell = table.setdefault(row["batch_size"], {})
@@ -110,7 +109,7 @@ def write_tables(root, metrics=tuple(METRICS)):
     rendered = []
     for metric in metrics:
         if all(row.get(metric) is None for row in settings):
-            continue
+            continue  # Some metrics are unavailable for target_only or older runs.
         table = pivot(settings, metric)
         text = render_markdown(table, metric)
         (root / f"table-{metric}.md").write_text(text)

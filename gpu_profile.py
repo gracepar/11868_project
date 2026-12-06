@@ -4,7 +4,7 @@ import threading
 import time
 
 GB = 1e9
-MB = 2 ** 20
+MB = 2 ** 20  # MiB, as in run.py.
 PHASES = ("prefill", "draft", "verify")
 PHASE_UNITS = {"prefill": "per_batch", "draft": "per_step", "verify": "per_step"}
 NVML_COLUMNS = ("nvml_gpu_util_pct", "nvml_memory_util_pct", "nvml_min_memory_free_mb", "nvml_samples")
@@ -15,7 +15,6 @@ COLUMNS = NVML_COLUMNS + PHASE_COLUMNS
 
 
 def _linear_traffic(linears):
-    # Count weights once per forward and activations per token.
     return {"weight_bytes": sum(m.weight.numel() * m.weight.element_size() for m in linears),
             "activation_bytes_per_token": sum((m.in_features + m.out_features) * m.weight.element_size() for m in linears)}
 
@@ -221,7 +220,7 @@ class NvmlSampler:
         self._stop.set()
         self._thread.join()
         try:
-            self.nvml.nvmlShutdown()
+            self.nvml.nvmlShutdown()  # Pair with nvmlInit in open_sampler.
         except self.nvml.NVMLError:
             pass
 
@@ -254,10 +253,10 @@ def open_sampler(device, interval_s=0.1):
                 "name": _text(_query(pynvml, handle, "nvmlDeviceGetName")),
                 "driver": _text(pynvml.nvmlSystemGetDriverVersion()),
                 "memory_total_mb": memory.total / MB if memory is not None else None,
-                # Record other GPU processes; PIDs may differ inside containers.
+                # Other GPU processes affect measurements; PIDs may differ inside containers.
                 "other_compute_processes": sum(p.pid != os.getpid() for p in processes) if processes is not None else None}
         return NvmlSampler(pynvml, handle, interval_s), info
-    except Exception as exc:
+    except Exception as exc:  # Sampling failures must not abort inference.
         return None, {"available": False, "error": f"{type(exc).__name__}: {exc}"}
 
 

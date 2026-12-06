@@ -1,0 +1,36 @@
+{
+  "config": {
+    "target_model": "Qwen/Qwen3-4B",
+    "draft_model": "z-lab/Qwen3-4B-DFlash-b16",
+    "target_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "draft_revision": "b74e3a329c4d963783143b1e970d95b002be72bd",
+    "dtype": "float32",
+    "attention_backend": "sdpa",
+    "max_new_tokens": 128,
+    "max_total_tokens": 16384,
+    "warmup_requests": 1,
+    "repeats": 1,
+    "seed": 42
+  },
+  "method": "dflash",
+  "requests": "data/generated/alpaca-96.jsonl",
+  "request_file_hash": "adbf2cd4212efe5e7445d639cb7873a7fa30f827947896faa7398109c9aad903",
+  "batch_sizes": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "ks": [
+    0,
+    1,
+    3,
+    7,
+    11,
+    15
+  ],
+  "cache_strategy": "compact",
+  "nvml": true
+}

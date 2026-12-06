@@ -1,0 +1,39 @@
+{
+  "config": {
+    "target_model": "Qwen/Qwen3-4B",
+    "draft_model": "AngelSlim/Qwen3-4B_eagle3",
+    "target_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "draft_revision": "fd331e59626c8e95c392381a16ee59d518727fbb",
+    "dtype": "float32",
+    "attention_backend": "sdpa",
+    "max_new_tokens": 128,
+    "max_total_tokens": 16384,
+    "warmup_requests": 1,
+    "repeats": 1,
+    "seed": 42,
+    "eagle3_top_k": 10,
+    "eagle3_depth": 7
+  },
+  "config_path": "config-eagle3.json",
+  "method": "eagle3",
+  "requests": "data/generated/cnn-dailymail-750-96.jsonl",
+  "request_file_hash": "3ee3241da47f27bcc2fded8190e8785e16d0cd8dbb2dcac21c8548d0ccdc34ec",
+  "batch_sizes": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "ks": [
+    0,
+    1,
+    3,
+    7,
+    11,
+    15
+  ],
+  "cache_strategy": "compact",
+  "nvml": true
+}

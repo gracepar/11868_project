@@ -10,7 +10,6 @@ GB = 1e9
 
 
 def solve(matrix, vector):
-    # gaussian elimination w/ partial pivoting; None if singular. tiny systems only, no numpy
     n = len(vector)
     rows = [list(row) + [value] for row, value in zip(matrix, vector)]
     for column in range(n):
@@ -26,7 +25,6 @@ def solve(matrix, vector):
 
 
 def least_squares(features, targets):
-    # normal equations
     width = len(features[0])
     gram = [[sum(row[i] * row[j] for row in features) for j in range(width)] for i in range(width)]
     moment = [sum(row[i] * target for row, target in zip(features, targets)) for i in range(width)]
@@ -67,7 +65,6 @@ def fit_verify(settings):
 
 
 def read_traffic(root):
-    # traffic model from the first manifest.json that has a usable one
     for path in sorted(Path(root).rglob("manifest.json")):
         traffic = (json.loads(path.read_text()).get("gpu_profile") or {}).get("traffic_model") or {}
         if "body" in traffic.get("target", {}):
@@ -99,10 +96,10 @@ def render(settings, traffic=None):
     else:
         parts += ["`verify_ms_per_step = fixed + per_token x B x (K+1) + per_kv_gb x KV cache GB`, least squares over "
                   f"{len(fit['rows'])} settings, R^2 = {_cell(fit['r2'], '{:.4f}')}:", "",
-                  f"- fixed: **{fit['fixed_ms']:.2f} ms** per forward regardless of B and K (weights read once, "
-                  "kernel launches, Python overhead)",
-                  f"- per token fed to the target: **{fit['per_token_ms'] * 1000:.1f} us** (compute)",
-                  f"- per GB of KV cache attended over: **{fit['per_kv_gb_ms']:.2f} ms** (memory traffic)"]
+                  f"- fixed: **{fit['fixed_ms']:.2f} ms** per forward, whatever B and K (reading every weight once, "
+                  "launching every layer's kernels, Python);",
+                  f"- per token fed to the target: **{fit['per_token_ms'] * 1000:.1f} us** (compute);",
+                  f"- per GB of KV cache the forward attends over: **{fit['per_kv_gb_ms']:.2f} ms** (memory traffic)."]
         if traffic and fit["per_kv_gb_ms"] > 0:
             factor = traffic["target"]["kv_traffic_factor"]
             parts += ["", f"The traffic model expects {factor} bytes moved per byte of KV cache, so the KV term corresponds "
@@ -121,10 +118,10 @@ def render(settings, traffic=None):
     if not profiled:
         parts += ["This sweep has no GPU profiling columns (it was recorded before gpu_profile.py).", ""]
     else:
-        parts += ["`GB moved` is the estimated memory traffic of one verification (weights, activations, KV cache) and "
-                  "`GB/s` is that divided by the measured time. `GPU wait` is the share of the verification the host "
-                  "spent blocked waiting for the GPU (near 0 means the host is the limit). NVML columns are device-wide "
-                  "averages over the setting's batches, prefill included.", "",
+        parts += ["Supporting evidence per setting. `GB moved` is the estimated memory traffic of one verification "
+                  "(weights, activations, KV cache) and `GB/s` that traffic divided by the measured time; `GPU wait` is "
+                  "the share of the verification the host spent waiting for the GPU (near 0: the host is the limit). "
+                  "The NVML columns are device-wide averages over the setting's batches, prefill included.", "",
                   _table(["B", "K", "verify ms", "GB moved", "GB/s", "GPU wait %", "draft ms", "draft GB/s",
                           "NVML GPU util %", "NVML memory util %", "min free MB", "NVML samples"],
                          [[str(row["batch_size"]), "generate()" if row["k"] is None else str(row["k"]),

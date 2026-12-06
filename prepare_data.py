@@ -12,7 +12,6 @@ LONGBENCH_V1_PROMPTS = {
 
 
 def longbench_v1_rows(subsets, revision):
-    # Read data.zip directly; datasets >= 4 does not support loading scripts.
     from huggingface_hub import hf_hub_download
     archive = hf_hub_download("THUDM/LongBench", "data.zip", repo_type="dataset", revision=revision)
     with zipfile.ZipFile(archive) as z:
@@ -111,9 +110,9 @@ def main():
         if len(rows) == count and args.select == "first":
             break
     if args.select == "shortest":
-        rows = sorted(rows, key=lambda row: row["prompt_tokens"])[:count]
+        rows = sorted(rows, key=lambda row: row["prompt_tokens"])[:count]  # Stable: ties stay in file order.
     if not rows or (count is not None and len(rows) != count):
-        raise ValueError(f"Only found {len(rows)} eligible examples")
+        raise ValueError(f"Only found {len(rows)} eligible examples; inspect dataset schema/category")
     path = Path(args.output)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x") as stream:

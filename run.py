@@ -14,24 +14,46 @@ from common import continuation, digest, load_requests
 
 DRAFT_BLOCK_SIZE = 16
 MAX_K = DRAFT_BLOCK_SIZE - 1
+EAGLE3_MAX_K = 63  # Maximum tree size is 64 tokens including the anchor.
+METHODS = ("target_only", "dflash", "eagle3")
+SPECULATIVE = ("dflash", "eagle3")
+EAGLE3_KEYS = ("eagle3_top_k", "eagle3_depth")
 CACHE_STRATEGIES = ("compact", "masked")  # Keep dry-run independent of torch.
 DEFAULT_CACHE_STRATEGY = "compact"
 
 
+def max_k(method):
+    return EAGLE3_MAX_K if method == "eagle3" else MAX_K
+
+
 def validate_setting(method, batch_size, k):
+    if method not in METHODS:
+        raise ValueError(f"method must be one of {METHODS}")
     if type(batch_size) is not int or batch_size < 1:
         raise ValueError("batch size must be a positive integer")
-    if method == "dflash":
-        if type(k) is not int or not 0 <= k <= MAX_K:
-            raise ValueError(f"k must be an integer in [0, {MAX_K}] for dflash")
+    if method in SPECULATIVE:
+        if type(k) is not int or not 0 <= k <= max_k(method):
+            raise ValueError(f"k must be an integer in [0, {max_k(method)}] for {method}")
     elif k is not None:
-        raise ValueError("k applies to --method dflash only")
+        raise ValueError("k applies to --method dflash / eagle3 only")
+
+
+def validate_method_config(cfg, method):
+    present = [key for key in EAGLE3_KEYS if key in cfg]
+    if method == "eagle3":
+        if len(present) != len(EAGLE3_KEYS):
+            raise ValueError(f"--method eagle3 needs a config with {EAGLE3_KEYS} (e.g. config-eagle3.json)")
+        if type(cfg["eagle3_top_k"]) is not int or cfg["eagle3_top_k"] < 1 \
+                or type(cfg["eagle3_depth"]) is not int or cfg["eagle3_depth"] < 0:
+            raise ValueError("eagle3_top_k must be a positive integer and eagle3_depth a nonnegative integer")
+    elif present:
+        raise ValueError(f"{present} belong to an EAGLE-3 config; use --method eagle3 or another config")
 
 
 def resolve_cache_strategy(method, cache_strategy):
-    if method != "dflash":
+    if method not in SPECULATIVE:
         if cache_strategy is not None:
-            raise ValueError("the cache strategy applies to --method dflash only")
+            raise ValueError("the cache strategy applies to --method dflash / eagle3 only")
         return None
     if cache_strategy is None:
         return DEFAULT_CACHE_STRATEGY
@@ -49,7 +71,6 @@ def make_batches(requests, batch_size):
 
 
 def validate_config_options(cfg):
-    # Optional long-context settings; defaults preserve old config hashes.
     for key in ("sdpa_repeat_kv", "expandable_segments"):
         if type(cfg.get(key, False)) is not bool:
             raise ValueError(f"{key} must be a boolean")
@@ -57,6 +78,7 @@ def validate_config_options(cfg):
 
 def load_models(cfg, method):
     validate_config_options(cfg)
+    validate_method_config(cfg, method)
     if cfg.get("expandable_segments", False):
         # Set before CUDA initialization.
         os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
@@ -66,14 +88,14 @@ def load_models(cfg, method):
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA GPU required. Use --dry-run on a machine without one.")
     if cfg["dtype"] == "bfloat16" and not torch.cuda.is_bf16_supported():
-        raise RuntimeError("GPU does not support bf16")
+        raise RuntimeError("Allocated GPU does not support BF16; choose another GPU or explicitly revise precision design.")
     dtype = getattr(torch, cfg["dtype"])
     # Disable TF32 for fp32 comparisons.
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     torch.manual_seed(cfg["seed"])
     if cfg.get("sdpa_repeat_kv", False):
-        # Force repeat_kv to avoid SDPA materializing quadratic attention scores for long fp32 prompts.
+        # Force repeat_kv to avoid quadratic SDPA scores for long fp32 prompts.
         import transformers.integrations.sdpa_attention as hf_sdpa
         hf_sdpa.use_gqa_in_sdpa = lambda attention_mask, key: False
     # Resolve revisions to commit SHAs.
@@ -98,12 +120,18 @@ def load_models(cfg, method):
             attn_implementation=cfg["attention_backend"]).to("cuda:0").eval()
         check_draft(draft)
         if draft.block_size != DRAFT_BLOCK_SIZE:
-            raise RuntimeError(f"draft block_size is {draft.block_size}, expected {DRAFT_BLOCK_SIZE}")
+            raise RuntimeError("Unexpected draft block size; inspect checkpoint before proceeding")
+    elif method == "eagle3":
+        import eagle3
+        draft, _ = eagle3.load_draft(cfg["draft_model"], draft_sha, target, dtype, "cuda:0")
     eos = target.generation_config.eos_token_id
     stop_ids = eos if isinstance(eos, list) else [eos if eos is not None else tokenizer.eos_token_id]
     if any(token is None for token in stop_ids):
         raise ValueError("No valid EOS IDs")
-    traffic = gpu_profile.traffic_model(target, draft)
+    traffic = gpu_profile.traffic_model(target, draft if method == "dflash" else None)
+    if method == "eagle3":
+        # EAGLE-3 draft memory traffic is not modeled.
+        traffic["draft"] = {"error": "not modeled for eagle3"}
     print(f"Memory traffic model: {json.dumps(traffic)}", flush=True)
     return {"tokenizer": tokenizer, "target": target, "draft": draft, "stop_ids": stop_ids,
             "target_sha": target_sha, "draft_sha": draft_sha, "method": method, "device": "cuda:0",
@@ -127,7 +155,6 @@ def run_once(models, cfg, requests, out, batch_size, k, cache_strategy=None, nvm
             torch.cuda.synchronize()
 
     class PrefillTimer(LogitsProcessor):
-        # Record the first logits to separate prefill from decode in generate().
 
         def __init__(self):
             sync()
@@ -142,6 +169,8 @@ def run_once(models, cfg, requests, out, batch_size, k, cache_strategy=None, nvm
 
     validate_setting(method, batch_size, k)
     cache_strategy = resolve_cache_strategy(method, cache_strategy)
+    if method == "eagle3":
+        validate_method_config(cfg, method)
     batches = make_batches(requests, batch_size)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
@@ -160,21 +189,37 @@ def run_once(models, cfg, requests, out, batch_size, k, cache_strategy=None, nvm
                 "request_file_hash": digest(requests), "python": platform.python_version(),
                 "gpu": torch.cuda.get_device_name(0) if cuda else None, "cuda": torch.version.cuda if cuda else None,
                 "versions": {name: importlib.metadata.version(name) for name in ("torch", "transformers", "accelerate")},
-                "draft_block_size": DRAFT_BLOCK_SIZE if draft else None,
+                "draft_block_size": DRAFT_BLOCK_SIZE if method == "dflash" else None,
+                "eagle3": {"top_k": cfg["eagle3_top_k"], "depth": cfg["eagle3_depth"], "tree_size": k + 1,
+                           "expansion_forwards": min(cfg["eagle3_depth"], k - 1) if k else 0}
+                          if method == "eagle3" else None,
                 "cache_strategy": cache_strategy,
                 "gpu_profile": {"traffic_model": traffic, "nvml": nvml_info},
                 "pytorch_cuda_alloc_conf": os.environ.get("PYTORCH_CUDA_ALLOC_CONF"),
-                "notes": "static batching in file order; per-batch timing includes prefill; "
-                         "peak memory includes the draft weights for every dflash setting (also k=0)"}
+                "notes": "Static batching in file order; timing per batch includes prefill. "
+                         "prefill_wall_s is the target's forward over the prompts (it yields each request's first "
+                         "token) and decode_wall_s the rest of generation_wall_s; for dflash the draft first reads "
+                         "the prompt's hidden states in its first decode step, which is decode time. "
+                         "dflash uses spec_decode.generate (local loop); target_only uses transformers generate(). "
+                         "dflash cache_strategy: compact removes rejected draft slots from both KV caches after "
+                         "every verification, masked keeps them and hides them with the attention mask; everything "
+                         "else is shared. cache_stats in requests.jsonl is per batch. "
+                         "Peak memory includes the resident draft weights for every dflash setting, including k=0. "
+                         "eagle3 (eagle3.py) is EAGLE-3 tree drafting: each step verifies a tree of k draft nodes "
+                         "plus the anchor (k+1 tokens, as dflash), with the same cache strategies; its draft "
+                         "bandwidth is not modeled (gpu_profile draft columns are empty). "
+                         "gpu_profile: the memory-traffic model behind the *_gb_moved_* and *_bandwidth_gb_per_s "
+                         "columns of summary.csv, and the NVML device that the `nvml` field of requests.jsonl "
+                         "(per batch) was sampled from; see gpu_profile.py."}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
     def encode(row):
         ids = models["encode"](row["messages"])
         limit = row.get("max_new_tokens", cfg["max_new_tokens"])
-        # Allow space for the last verification block.
+        # Reserve space for the last verification block or tree.
         ceiling = min(cfg["max_total_tokens"], target.config.max_position_embeddings,
                       draft.config.max_position_embeddings if draft else target.config.max_position_embeddings)
-        if len(ids) + limit + DRAFT_BLOCK_SIZE > ceiling:
+        if len(ids) + limit + max(DRAFT_BLOCK_SIZE, (k or 0) + 1) > ceiling:
             raise ValueError(f"{row['request_id']}: input + output + block exceeds {ceiling}; no truncation performed")
         return ids, limit
 
@@ -183,6 +228,12 @@ def run_once(models, cfg, requests, out, batch_size, k, cache_strategy=None, nvm
             if method == "dflash":
                 outputs, steps, stats = spec_decode.generate(target, draft, prompts, limits, stop_ids, k,
                                                              models["pad_id"], cache_strategy)
+                return outputs, steps, stats, stats["prefill_s"]
+            if method == "eagle3":
+                import eagle3
+                outputs, steps, stats = eagle3.generate(target, draft, prompts, limits, stop_ids, k, models["pad_id"],
+                                                        cache_strategy, top_k=cfg["eagle3_top_k"],
+                                                        depth=cfg["eagle3_depth"])
                 return outputs, steps, stats, stats["prefill_s"]
             ids, mask = spec_decode.left_pad(prompts, models["pad_id"], device)
             settings = GenerationConfig(do_sample=False, max_new_tokens=max(limits), use_cache=True,
@@ -356,11 +407,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default="config.json")
     parser.add_argument("--requests", default="data/smoke.jsonl")
-    parser.add_argument("--method", choices=["target_only", "dflash"], required=True)
+    parser.add_argument("--method", choices=list(METHODS), required=True)
     parser.add_argument("--batch-size", type=int, default=1, help="Requests decoded together (static batching)")
-    parser.add_argument("--k", type=int, help=f"Draft tokens verified per step, 0..{MAX_K}; dflash only (default {MAX_K})")
+    parser.add_argument("--k", type=int, help=f"Draft tokens verified per step: 0..{MAX_K} for dflash, 0..{EAGLE3_MAX_K} "
+                                              f"tree nodes for eagle3 (default {MAX_K})")
     parser.add_argument("--cache-strategy", choices=CACHE_STRATEGIES,
-                        help=f"dflash only: compact removes rejected draft slots from the KV caches, masked keeps and "
+                        help=f"dflash / eagle3 only: compact removes rejected draft slots from the KV caches, masked keeps and "
                              f"masks them (default {DEFAULT_CACHE_STRATEGY})")
     parser.add_argument("--no-nvml", action="store_true",
                         help="Do not sample the GPU through NVML while the batches run (see gpu_profile.py)")
@@ -370,8 +422,9 @@ def main():
     cfg = json.loads(Path(args.config).read_text())
     validate_config_options(cfg)
     requests = load_requests(args.requests)
-    k = args.k if args.method == "dflash" and args.k is not None else (MAX_K if args.method == "dflash" else None)
+    k = (args.k if args.k is not None else MAX_K) if args.method in SPECULATIVE else None
     validate_setting(args.method, args.batch_size, k)
+    validate_method_config(cfg, args.method)
     try:
         cache_strategy = resolve_cache_strategy(args.method, args.cache_strategy)
     except ValueError as exc:

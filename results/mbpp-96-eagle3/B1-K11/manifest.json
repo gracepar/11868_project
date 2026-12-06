@@ -1,0 +1,81 @@
+{
+  "config": {
+    "target_model": "Qwen/Qwen3-4B",
+    "draft_model": "AngelSlim/Qwen3-4B_eagle3",
+    "target_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "draft_revision": "fd331e59626c8e95c392381a16ee59d518727fbb",
+    "dtype": "float32",
+    "attention_backend": "sdpa",
+    "max_new_tokens": 128,
+    "max_total_tokens": 16384,
+    "warmup_requests": 1,
+    "repeats": 1,
+    "seed": 42,
+    "eagle3_top_k": 10,
+    "eagle3_depth": 7
+  },
+  "method": "eagle3",
+  "batch_size": 1,
+  "k": 11,
+  "comparison": {
+    "target_model": "Qwen/Qwen3-4B",
+    "target_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "dtype": "float32",
+    "attention_backend": "sdpa",
+    "enable_thinking": false,
+    "do_sample": false,
+    "stop_ids": [
+      151645,
+      151643
+    ]
+  },
+  "target_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "draft_revision": "fd331e59626c8e95c392381a16ee59d518727fbb",
+  "request_file_hash": "a64aa71fba70fa40d41af030c3485d67f3e5b40723ea8aa409ea0f3f3fc8a2d4",
+  "python": "3.12.13",
+  "gpu": "NVIDIA L40S",
+  "cuda": "12.8",
+  "versions": {
+    "torch": "2.9.1",
+    "transformers": "4.57.3",
+    "accelerate": "1.15.0"
+  },
+  "draft_block_size": null,
+  "eagle3": {
+    "top_k": 10,
+    "depth": 7,
+    "tree_size": 12,
+    "expansion_forwards": 7
+  },
+  "cache_strategy": "compact",
+  "gpu_profile": {
+    "traffic_model": {
+      "target": {
+        "body": {
+          "weight_bytes": 14533263360,
+          "activation_bytes_per_token": 8257536
+        },
+        "head": {
+          "weight_bytes": 1555824640,
+          "activation_bytes_per_token": 617984
+        },
+        "kv_groups": 4,
+        "kv_traffic_factor": 11
+      },
+      "draft": {
+        "error": "not modeled for eagle3"
+      }
+    },
+    "nvml": {
+      "available": true,
+      "interval_s": 0.1,
+      "device_lookup": "uuid",
+      "name": "NVIDIA L40S",
+      "driver": "610.43.02",
+      "memory_total_mb": 46068.0,
+      "other_compute_processes": 0
+    }
+  },
+  "pytorch_cuda_alloc_conf": null,
+  "notes": "Static batching in file order; timing per batch includes prefill. prefill_wall_s is the target's forward over the prompts (it yields each request's first token) and decode_wall_s the rest of generation_wall_s; for dflash the draft first reads the prompt's hidden states in its first decode step, which is decode time. dflash uses spec_decode.generate (local loop); target_only uses transformers generate(). dflash cache_strategy: compact removes rejected draft slots from both KV caches after every verification, masked keeps them and hides them with the attention mask; everything else is shared. cache_stats in requests.jsonl is per batch. Peak memory includes the resident draft weights for every dflash setting, including k=0. eagle3 (eagle3.py) is EAGLE-3 tree drafting: each step verifies a tree of k draft nodes plus the anchor (k+1 tokens, as dflash), with the same cache strategies; its draft bandwidth is not modeled (gpu_profile draft columns are empty). gpu_profile: the memory-traffic model behind the *_gb_moved_* and *_bandwidth_gb_per_s columns of summary.csv, and the NVML device that the `nvml` field of requests.jsonl (per batch) was sampled from; see gpu_profile.py."
+}

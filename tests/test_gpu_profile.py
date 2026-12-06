@@ -73,7 +73,7 @@ class WorkloadTests(unittest.TestCase):
                "output_token_ids": [1, 2, 3], "tokens_per_step": [2], "peak_allocated_bytes": 10,
                "cache_stats": {"raw": RAW}, "nvml": nvml}
         other = dict(row, batch_index=1, nvml=dict(nvml, samples=1, gpu_util_pct=50.0, min_memory_free_bytes=6 * 2 ** 20))
-        summary = summarize([row, dict(row), other], TRAFFIC)  # Count each batch only once.
+        summary = summarize([row, dict(row), other], TRAFFIC)  # Count each batch once.
         self.assertTrue(set(gpu_profile.COLUMNS) <= set(summary))
         self.assertAlmostEqual(summary["nvml_gpu_util_pct"], (3 * 90 + 50) / 4)
         self.assertEqual(summary["nvml_memory_util_pct"], 40.0)
@@ -98,7 +98,6 @@ class WorkloadTests(unittest.TestCase):
 
 
 class FakeNvml(types.SimpleNamespace):
-    # Mock NVML queries.
 
     class NVMLError(Exception):
         pass
@@ -180,7 +179,6 @@ class NvmlSamplerTests(unittest.TestCase):
 
 class ReportTests(unittest.TestCase):
     def write_sweep(self, root, extra=None):
-        # Synthetic model: 30 + 0.25*tokens + 12*KV_GB.
         slot_bytes = 250_000
         for index, (b, k) in enumerate((b, k) for b in (1, 4, 16) for k in (0, 3, 15)):
             slots = b * (100 + 10 * index)  # Avoid collinear inputs.
@@ -200,7 +198,7 @@ class ReportTests(unittest.TestCase):
 
     def test_least_squares(self):
         self.assertEqual(bottleneck.solve([[2.0, 0.0], [0.0, 4.0]], [2.0, 8.0]), [1.0, 2.0])
-        self.assertIsNone(bottleneck.solve([[1.0, 2.0], [2.0, 4.0]], [1.0, 2.0]))
+        self.assertIsNone(bottleneck.solve([[1.0, 2.0], [2.0, 4.0]], [1.0, 2.0]))  # Singular system.
         coefficients = bottleneck.least_squares([[1.0, x, x * x] for x in range(6)], [3 + 2 * x - x * x for x in range(6)])
         for value, expected in zip(coefficients, (3.0, 2.0, -1.0)):
             self.assertAlmostEqual(value, expected)
@@ -237,7 +235,7 @@ class ReportTests(unittest.TestCase):
             self.write_sweep(root, extra)
             (root / "B1-K0" / "manifest.json").write_text(json.dumps({"gpu_profile": {"traffic_model": {"target": {"error": "x"}}}}))
             (root / "B1-K3" / "manifest.json").write_text(json.dumps({"gpu_profile": {"traffic_model": TRAFFIC}}))
-            self.assertEqual(bottleneck.read_traffic(root), TRAFFIC)
+            self.assertEqual(bottleneck.read_traffic(root), TRAFFIC)  # First usable manifest.
             text = bottleneck.write_report(root)
             self.assertIn("expects 11 bytes moved per byte of KV cache, so the KV term corresponds to a memory bandwidth of 917 GB/s", text)
             self.assertIn("| 16 | 15 | 103.4 | 32.0 | 416 | 50.0 | 8.0 | 300 | 97.0 | 30.0 | 20000 | 12 |", text)
@@ -262,7 +260,6 @@ if torch is not None:
         return target
 
     class StubDraft(torch.nn.Module):
-        # Stub draft with context-only, block-only, and shared layers.
         block_size, mask_token_id, target_layer_ids = 16, VOCAB - 1, [0, 2]
 
         def __init__(self):
@@ -340,7 +337,6 @@ class TorchTests(unittest.TestCase):
         self.assertIn("error", gpu_profile.traffic_model(types.SimpleNamespace())["target"])
 
     def test_reference_draft_traffic_model(self):
-        # Test the actual DFlash draft when the reference implementation is available.
         try:
             from dflash_reference import DFlashDraftModel
         except ImportError:
@@ -364,7 +360,7 @@ class TorchTests(unittest.TestCase):
         self.assertEqual((plain["prefill_gpu_wait_s"], plain["verify_gpu_wait_s"]), (0.0, 0.0))
         for strategy in spec_decode.CACHE_STRATEGIES:
             outputs, steps, stats = spec_decode.generate(self.target, self.draft, self.prompts, 10, STOP_IDS, 3, PAD_ID, strategy)
-            self.assertEqual(outputs, baseline)  # A bad draft should not change the generated tokens.
+            self.assertEqual(outputs, baseline)  # A bad draft should not change generated tokens.
             self.assertEqual(stats["prefill_slots"], plain["prefill_slots"])
             # Prefill states on the first draft call; block states afterward.
             self.assertGreaterEqual(stats["draft_pending_slot_steps"], 4 * width + (stats["steps"] - 1) * 4)

@@ -1,0 +1,1157 @@
+{
+  "passed": true,
+  "requests": [
+    {
+      "key": [
+        "gsm8k-0",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.2572134795659897
+    },
+    {
+      "key": [
+        "gsm8k-1",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.248101334671082
+    },
+    {
+      "key": [
+        "gsm8k-10",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.260454239455282
+    },
+    {
+      "key": [
+        "gsm8k-11",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.0836561921551535
+    },
+    {
+      "key": [
+        "gsm8k-12",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.0263069540146326
+    },
+    {
+      "key": [
+        "gsm8k-13",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.3817174479149137
+    },
+    {
+      "key": [
+        "gsm8k-14",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1625728088206504
+    },
+    {
+      "key": [
+        "gsm8k-15",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.7162158998644625
+    },
+    {
+      "key": [
+        "gsm8k-16",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.205961875724323
+    },
+    {
+      "key": [
+        "gsm8k-17",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1554138609801927
+    },
+    {
+      "key": [
+        "gsm8k-18",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 1.9231559882795644
+    },
+    {
+      "key": [
+        "gsm8k-19",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.0981632041853637
+    },
+    {
+      "key": [
+        "gsm8k-2",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.3961670067118903
+    },
+    {
+      "key": [
+        "gsm8k-20",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.3334046025933004
+    },
+    {
+      "key": [
+        "gsm8k-21",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.2161422136752784
+    },
+    {
+      "key": [
+        "gsm8k-22",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.2023435066253736
+    },
+    {
+      "key": [
+        "gsm8k-23",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.13743685130649
+    },
+    {
+      "key": [
+        "gsm8k-24",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.275122727151202
+    },
+    {
+      "key": [
+        "gsm8k-25",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 1.8596800573402843
+    },
+    {
+      "key": [
+        "gsm8k-26",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.2046264453094917
+    },
+    {
+      "key": [
+        "gsm8k-27",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1450960480598398
+    },
+    {
+      "key": [
+        "gsm8k-28",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.547943245439261
+    },
+    {
+      "key": [
+        "gsm8k-29",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 1.8968942106733626
+    },
+    {
+      "key": [
+        "gsm8k-3",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.0885961738275842
+    },
+    {
+      "key": [
+        "gsm8k-30",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.4135152942837577
+    },
+    {
+      "key": [
+        "gsm8k-31",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.642354956338167
+    },
+    {
+      "key": [
+        "gsm8k-32",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.348399787826558
+    },
+    {
+      "key": [
+        "gsm8k-33",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.336133348269627
+    },
+    {
+      "key": [
+        "gsm8k-34",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.107428848173915
+    },
+    {
+      "key": [
+        "gsm8k-35",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.6561075718052636
+    },
+    {
+      "key": [
+        "gsm8k-36",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.0024688861090065
+    },
+    {
+      "key": [
+        "gsm8k-37",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.19552822702232
+    },
+    {
+      "key": [
+        "gsm8k-38",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.2630908653620203
+    },
+    {
+      "key": [
+        "gsm8k-39",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 1.9856039288601113
+    },
+    {
+      "key": [
+        "gsm8k-4",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1062211889894544
+    },
+    {
+      "key": [
+        "gsm8k-40",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.275860863276267
+    },
+    {
+      "key": [
+        "gsm8k-41",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1078611236895086
+    },
+    {
+      "key": [
+        "gsm8k-42",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1182522632087446
+    },
+    {
+      "key": [
+        "gsm8k-43",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.5380822965174987
+    },
+    {
+      "key": [
+        "gsm8k-44",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1873306138998827
+    },
+    {
+      "key": [
+        "gsm8k-45",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.3760589977635775
+    },
+    {
+      "key": [
+        "gsm8k-46",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.0342912369381367
+    },
+    {
+      "key": [
+        "gsm8k-47",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.6411223711926675
+    },
+    {
+      "key": [
+        "gsm8k-48",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.0548022547038536
+    },
+    {
+      "key": [
+        "gsm8k-49",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.481260409235211
+    },
+    {
+      "key": [
+        "gsm8k-5",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.0753567907892916
+    },
+    {
+      "key": [
+        "gsm8k-50",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.106239521392118
+    },
+    {
+      "key": [
+        "gsm8k-51",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.2203459168997433
+    },
+    {
+      "key": [
+        "gsm8k-52",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.322309075489761
+    },
+    {
+      "key": [
+        "gsm8k-53",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.442114797733417
+    },
+    {
+      "key": [
+        "gsm8k-54",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 1.9824217506187751
+    },
+    {
+      "key": [
+        "gsm8k-55",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.3142134835446933
+    },
+    {
+      "key": [
+        "gsm8k-56",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 1.7717787299477277
+    },
+    {
+      "key": [
+        "gsm8k-57",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.4511517678996464
+    },
+    {
+      "key": [
+        "gsm8k-58",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.3102058151026226
+    },
+    {
+      "key": [
+        "gsm8k-59",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.230054549815437
+    },
+    {
+      "key": [
+        "gsm8k-6",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.0479171952116944
+    },
+    {
+      "key": [
+        "gsm8k-60",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.220962086196355
+    },
+    {
+      "key": [
+        "gsm8k-61",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.3286545691998115
+    },
+    {
+      "key": [
+        "gsm8k-62",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.691247315095279
+    },
+    {
+      "key": [
+        "gsm8k-63",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1341935863747112
+    },
+    {
+      "key": [
+        "gsm8k-64",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 1.9839782315544816
+    },
+    {
+      "key": [
+        "gsm8k-65",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.210929874666159
+    },
+    {
+      "key": [
+        "gsm8k-66",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.4014551084532356
+    },
+    {
+      "key": [
+        "gsm8k-67",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.340269521595041
+    },
+    {
+      "key": [
+        "gsm8k-68",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.7179963015157926
+    },
+    {
+      "key": [
+        "gsm8k-69",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.0829395921983385
+    },
+    {
+      "key": [
+        "gsm8k-7",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 1.9722362722684572
+    },
+    {
+      "key": [
+        "gsm8k-70",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.084178453269993
+    },
+    {
+      "key": [
+        "gsm8k-71",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1988693454055883
+    },
+    {
+      "key": [
+        "gsm8k-72",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.194478291098975
+    },
+    {
+      "key": [
+        "gsm8k-73",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1353926541293218
+    },
+    {
+      "key": [
+        "gsm8k-74",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.4113579865447257
+    },
+    {
+      "key": [
+        "gsm8k-75",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1397481942287673
+    },
+    {
+      "key": [
+        "gsm8k-76",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.313455790094682
+    },
+    {
+      "key": [
+        "gsm8k-77",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.4049634159549353
+    },
+    {
+      "key": [
+        "gsm8k-78",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.1675899673194015
+    },
+    {
+      "key": [
+        "gsm8k-79",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.329958336038249
+    },
+    {
+      "key": [
+        "gsm8k-8",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.2275900769214525
+    },
+    {
+      "key": [
+        "gsm8k-80",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.044797033907096
+    },
+    {
+      "key": [
+        "gsm8k-81",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.560342283099431
+    },
+    {
+      "key": [
+        "gsm8k-82",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.4174981808872023
+    },
+    {
+      "key": [
+        "gsm8k-83",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.345975238286843
+    },
+    {
+      "key": [
+        "gsm8k-84",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.2082207226115735
+    },
+    {
+      "key": [
+        "gsm8k-85",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.199614164755265
+    },
+    {
+      "key": [
+        "gsm8k-86",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.2569180612650914
+    },
+    {
+      "key": [
+        "gsm8k-87",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.204904489285091
+    },
+    {
+      "key": [
+        "gsm8k-88",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.059688412765203
+    },
+    {
+      "key": [
+        "gsm8k-89",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.151760183088128
+    },
+    {
+      "key": [
+        "gsm8k-9",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.0415280595330123
+    },
+    {
+      "key": [
+        "gsm8k-90",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.243384532245812
+    },
+    {
+      "key": [
+        "gsm8k-91",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.2256736465043723
+    },
+    {
+      "key": [
+        "gsm8k-92",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.732415947604821
+    },
+    {
+      "key": [
+        "gsm8k-93",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 1.9716539715715193
+    },
+    {
+      "key": [
+        "gsm8k-94",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.534686129054492
+    },
+    {
+      "key": [
+        "gsm8k-95",
+        0
+      ],
+      "passed": true,
+      "settings_match": true,
+      "first_mismatch": null,
+      "baseline_error": null,
+      "candidate_error": null,
+      "speedup": 2.3267128076706953
+    }
+  ]
+}
